@@ -64,7 +64,7 @@ Todo permanece en el navegador; no se envía a ningún servidor.
 - Mesa verde petróleo lisa `#24403C`; cartas blancas `#FFFFFF`; texto `#F4F7F5`; tinta `#1B2B28`.
 - Acción principal amarillo `#F2C94C`, heredado de la marca. Rojo `#C8322B` solo en el marco de la carta de palabra.
 - Verde y ocre de los reversos actuales para distinguir imagen y palabra.
-- Una familia: Alegreya Sans, con títulos y preguntas en peso medio. Letra sobria, sin remates.
+- Una familia: Hanken Grotesk (estilo cercano al de la app de Claude, a petición), en peso normal. Letra sobria, sin remates.
 - La portada muestra el mazo solo boca abajo: nada anticipa cómo es una carta por dentro.
 - Sin vidrio ni animación decorativa. Sombra solo entre las cartas encimadas del mazo. Movimiento: voltear la carta, abrir el abanico y extender el mazo una vez.
 - Contraste AA, foco visible, objetivos táctiles de 44 px y movimiento reducido respetado. Un solo tema, sin modo oscuro automático.
@@ -88,6 +88,6 @@ PDF; tipos y compilación sin errores.
 ## Tono clínico y profesional (a petición del Dr. Miguel)
 
 - Títulos y preguntas en peso normal; peso medio solo para lo principal. La negrita gruesa queda en las palabras de las cartas.
-- Acciones secundarias como botones finos con contorno, todos iguales. El amarillo marca solo la acción principal.
+- Acciones secundarias como botones de relleno tenue, sin contorno, con esquinas redondas. El amarillo marca solo la acción principal.
 - Portada ordenada como formulario: opciones en bloques, líneas finas entre secciones, mazo más pequeño.
 - Interfaz en lenguaje impersonal ("Situación a explorar", "Modalidad", "Seleccionar cartas"); no se usa "barajar". Las preguntas de los cinco pasos no cambian.
