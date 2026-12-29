@@ -79,7 +79,7 @@ PDF; tipos y compilación sin errores.
 
 ## Ajuste con el juego físico (fotos del Dr. Miguel)
 
-- Mesa café `#412618`, con luz suave al centro para dar profundidad, y acción amarilla `#F2D214`, medidos en la foto de la caja original; sustituyen al verde y al amarillo anteriores.
+- Mesa café `#2f1a10` (más oscura que la caja, a petición), con luz suave al centro para dar profundidad, y acción amarilla `#F2D214`, medidos en la foto de la caja original; sustituyen al verde y al amarillo anteriores.
 - Palabra en mayúsculas, Helvetica negrita, con la de abajo de cabeza.
 - En la combinación, la carta de imagen va encima del marco rojo, con esquinas redondas.
 - Reversos según las cartas reales: panel de pinceladas con aguadas y margen blanco; verde para imágenes, ocre para palabras. El dibujo es propio, no copia el original.
