@@ -2,8 +2,8 @@
 
 :root {
   color-scheme: light;
-  --table: #2f1a10;
-  --table-deep: #1e0f08;
+  --table: #1d100a;
+  --table-deep: #110804;
   --line: #ab8f7f;
   /* Líneas finas que solo ordenan; los controles llevan --line */
   --hairline: rgb(235 222 211 / 0.2);
@@ -37,7 +37,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 85% 90% at 50% 40%, #4a2d1e 0%, #3a2216 38%, var(--table) 62%, #180b05 100%);
+  background: radial-gradient(ellipse 85% 90% at 50% 40%, #321d13 0%, #27160e 38%, var(--table) 62%, #0e0603 100%);
 }
 
 button, input, textarea { font-variant-numeric: lining-nums; }
