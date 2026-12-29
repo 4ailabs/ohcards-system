@@ -266,13 +266,15 @@ input::placeholder, textarea::placeholder { color: #75605a; opacity: 1; }
 }
 
 /* Orden de inicio */
-.path { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+.path { display: grid; grid-template-rows: auto minmax(min-content, 1fr); gap: 16px; }
 .path h1 { text-align: center; }
 .path-options { display: flex; justify-content: center; align-items: center; gap: clamp(16px, 6vw, 96px); }
 .path-option { width: min(300px, 100%); display: grid; justify-items: center; gap: 6px; padding: 16px; border-radius: 12px; }
 .path-option:hover { background: var(--table-deep); }
-.path-option .card { width: min(92%, 34vh); margin-bottom: 10px; }
-.path-option .card-word { width: min(99.6%, 36.8vh); }
+/* La carta cede altura para que la pregunta y el texto siempre se lean */
+.path-option { --path-card: clamp(62px, (100dvh - 412px) * 5 / 7, 246px); }
+.path-option .card { width: min(92%, var(--path-card)); margin-bottom: 10px; }
+.path-option .card-word { width: min(99.6%, var(--path-card) * 13 / 12); }
 .path-name { font-size: 27px; font-weight: 700; }
 
 /* Pares */
@@ -309,7 +311,7 @@ input::placeholder, textarea::placeholder { color: #75605a; opacity: 1; }
 .process-guide textarea { height: clamp(150px, 32vh, 360px); font-size: 25px; padding: 16px; }
 
 /* Lienzo */
-.canvas { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+.canvas { display: grid; grid-template-rows: auto minmax(min-content, 1fr); gap: 12px; }
 .canvas-grid { --columns: 3; --rows: 2; display: grid; grid-template-columns: repeat(var(--columns), auto); justify-content: center; align-content: center; gap: 14px clamp(20px, 4vw, 64px); }
 .canvas-1 { --columns: 1; --rows: 1; }
 .canvas-2 { --columns: 2; --rows: 1; }
@@ -320,7 +322,7 @@ input::placeholder, textarea::placeholder { color: #75605a; opacity: 1; }
 .canvas-11, .canvas-12 { --columns: 6; }
 .canvas-pair { text-align: center; line-height: 1.2; }
 .canvas-cards { display: flex; gap: 10px; }
-.flip { position: relative; --flip-width: min(calc((100dvh - 262px - (var(--rows) - 1) * 62px) / var(--rows) * 5 / 7 - var(--label-extra, 0px) * 5 / 7), calc((100vw - 220px) / var(--columns) / 2.1)); width: var(--flip-width); perspective: 1200px; border-radius: 8px; transition: transform 500ms ease; }
+.flip { position: relative; --flip-width: min(max(76px, (100dvh - 270px - (var(--rows) - 1) * 62px) / var(--rows) * 5 / 7 - var(--label-extra, 0px) * 5 / 7), calc((100vw - 220px) / var(--columns) / 2.1)); width: var(--flip-width); perspective: 1200px; border-radius: 8px; transition: transform 500ms ease; }
 .flip-word { width: calc(var(--flip-width) * 13 / 12); }
 /* Un nombre largo se recorta: no ensancha el par */
 .canvas-label { width: 0; min-width: 100%; display: flex; justify-content: center; align-items: center; min-height: 48px; }
@@ -394,7 +396,7 @@ input::placeholder, textarea::placeholder { color: #75605a; opacity: 1; }
   .pair .pair-name { max-width: 100%; }
   .canvas-grid { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .canvas-cards { justify-content: center; }
-  .flip, .canvas-dense .flip { --flip-width: 39vw; }
+  .flip, .canvas-dense .flip { --flip-width: min(39vw, max(90px, (100dvh - 248px) * 5 / 7)); }
   .summary-pair { grid-template-columns: minmax(0, 1fr); }
 }
 
