@@ -1,299 +1,289 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { PROCESS_STEPS, STEP_DETAILS } from './constants';
-import type { GamePhase, AllInputs, ProcessPath, StepKey } from './types';
+import React, { useCallback, useState } from 'react';
+import { IMAGE_CARD_URLS, PROCESS_STEPS, WORD_CARD_DATA } from './constants';
+import type { Activity, AllInputs, CardKind, GamePhase, PairNames, ProcessPath, SessionMode } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
-import LoginScreen from './components/LoginScreen';
-import StartScreen from './components/StartScreen';
-import ProgressBar from './components/ProgressBar';
-import CardDisplay from './components/CardDisplay';
-import GuidanceArea from './components/GuidanceArea';
-import ImageSelectionScreen from './components/ImageSelectionScreen';
-import WordSelectionScreen from './components/WordSelectionScreen';
-import PairSelectionScreen from './components/PairSelectionScreen';
+import { shuffle } from './shuffle';
 import CanvasScreen from './components/CanvasScreen';
-import CanvasSetupScreen from './components/CanvasSetupScreen';
+import CardPickerScreen from './components/CardPickerScreen';
+import ConfirmDialog from './components/ConfirmDialog';
+import LoginScreen from './components/LoginScreen';
+import PairSelectionScreen from './components/PairSelectionScreen';
+import PathScreen from './components/PathScreen';
+import ProcessScreen from './components/ProcessScreen';
+import StartScreen from './components/StartScreen';
 import SummaryScreen from './components/SummaryScreen';
-
-const isEmbedded = window.self !== window.top;
+import TopBar from './components/TopBar';
 
 const App: React.FC = () => {
-    // Estado de autenticación
-    const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('ohcards-authenticated') === 'true');
+    const [isConfirmingReset, setIsConfirmingReset] = useState(false);
 
-    // Verificar si ya está autenticado al cargar
-    useEffect(() => {
-        const authenticated = localStorage.getItem('ohcards-authenticated');
-        if (authenticated === 'true') {
-            setIsAuthenticated(true);
-        }
-    }, []);
-
-    // TODOS LOS HOOKS DEBEN IR ANTES DE CUALQUIER RETURN CONDICIONAL
-    // Estado persistido con localStorage
+    // La sesión se guarda solo en este navegador
     const [gamePhase, setGamePhase] = useLocalStorage<GamePhase>('ohcards-gamePhase', 'start');
+    const [mode, setMode] = useLocalStorage<SessionMode>('ohcards-mode', 'shared');
+    const [activity, setActivity] = useLocalStorage<Activity>('ohcards-activity', 'process');
     const [situation, setSituation] = useLocalStorage<string>('ohcards-situation', '');
-    const [path, setPath] = useLocalStorage<ProcessPath | null>('ohcards-path', null);
-    const [inputs, setInputs] = useLocalStorage<AllInputs>('ohcards-inputs', {});
-
-    // Multi-card state persistido
+    const [situationHidden, setSituationHidden] = useLocalStorage<boolean>('ohcards-situationHidden', false);
+    const [imageDeck, setImageDeck] = useLocalStorage<string[]>('ohcards-imageDeck', []);
+    const [wordDeck, setWordDeck] = useLocalStorage<string[]>('ohcards-wordDeck', []);
     const [numberOfPairs, setNumberOfPairs] = useLocalStorage<number>('ohcards-numberOfPairs', 1);
     const [chosenImages, setChosenImages] = useLocalStorage<string[]>('ohcards-chosenImages', []);
     const [chosenWords, setChosenWords] = useLocalStorage<string[]>('ohcards-chosenWords', []);
+    const [flippedCards, setFlippedCards] = useLocalStorage<string[]>('ohcards-flippedCards', []);
+    const [joinedPairs, setJoinedPairs] = useLocalStorage<number[]>('ohcards-joinedPairs', []);
+    const [pairNames, setPairNames] = useLocalStorage<PairNames>('ohcards-pairNames', {});
     const [currentPairIndex, setCurrentPairIndex] = useLocalStorage<number>('ohcards-currentPairIndex', 0);
-    const [currentStepIndex, setCurrentStepIndex] = useLocalStorage<number>('ohcards-currentStepIndex', -1);
+    const [path, setPath] = useLocalStorage<ProcessPath | null>('ohcards-path', null);
+    const [currentStepIndex, setCurrentStepIndex] = useLocalStorage<number>('ohcards-currentStepIndex', 0);
     const [completedPairs, setCompletedPairs] = useLocalStorage<number[]>('ohcards-completedPairs', []);
+    const [inputs, setInputs] = useLocalStorage<AllInputs>('ohcards-inputs', {});
 
-    // TODOS LOS HOOKS INCLUYENDO useMemo y useCallback DEBEN IR ANTES DEL RETURN CONDICIONAL
-    const currentSteps = useMemo(() => {
-        if (!path) return [];
-        return PROCESS_STEPS[path];
-    }, [path]);
+    const steps = path ? PROCESS_STEPS[path] : [];
+    const stepKey = steps[currentStepIndex] ?? null;
+    const isLastStep = currentStepIndex === steps.length - 1;
 
-    const currentStepKey = useMemo<StepKey | null>(() => {
-        if (!currentSteps || currentStepIndex < 0) return null;
-        return currentSteps[currentStepIndex] ?? null;
-    }, [currentSteps, currentStepIndex]);
-
-    const handleReset = useCallback(() => {
-        setGamePhase('start');
-        setSituation('');
-        setPath(null);
-        setInputs({});
-        setNumberOfPairs(1);
+    const clearCards = () => {
         setChosenImages([]);
         setChosenWords([]);
+        setFlippedCards([]);
+        setJoinedPairs([]);
+        setPairNames({});
         setCurrentPairIndex(0);
-        setCurrentStepIndex(-1);
+        setPath(null);
+        setCurrentStepIndex(0);
         setCompletedPairs([]);
-        // Limpiar localStorage
-        localStorage.removeItem('ohcards-gamePhase');
-        localStorage.removeItem('ohcards-situation');
-        localStorage.removeItem('ohcards-path');
-        localStorage.removeItem('ohcards-inputs');
-        localStorage.removeItem('ohcards-numberOfPairs');
-        localStorage.removeItem('ohcards-chosenImages');
-        localStorage.removeItem('ohcards-chosenWords');
-        localStorage.removeItem('ohcards-currentPairIndex');
-        localStorage.removeItem('ohcards-currentStepIndex');
-        localStorage.removeItem('ohcards-completedPairs');
-    }, []);
+        setInputs({});
+    };
 
-    const handleLogout = useCallback(() => {
-        localStorage.removeItem('ohcards-authenticated');
-        setIsAuthenticated(false);
-    }, []);
+    const handleReset = () => {
+        clearCards();
+        setSituation('');
+        setSituationHidden(false);
+        setIsConfirmingReset(false);
+        setGamePhase('start');
+    };
 
-    const handleStart = useCallback((pairCount: number) => {
+    const handleStart = (nextActivity: Activity, pairCount: number) => {
+        clearCards();
+        setImageDeck(shuffle(IMAGE_CARD_URLS));
+        setWordDeck(shuffle(WORD_CARD_DATA));
+        setActivity(nextActivity);
         setNumberOfPairs(pairCount);
         setGamePhase('selecting_image');
-    }, []);
-    
-    const handleImageSelect = useCallback((imageUrls: string[]) => {
-        setChosenImages(imageUrls);
-        setGamePhase('selecting_word');
-    }, []);
+    };
 
-    const handleWordSelect = useCallback((words: string[]) => {
-        setChosenWords(words);
-        setGamePhase('choosing_pair');
-    }, []);
-
-    const handleCanvasSetupComplete = useCallback((images: string[], words: string[], numberOfPairs: number) => {
-        setChosenImages(images);
-        setChosenWords(words);
-        setNumberOfPairs(numberOfPairs);
-        setGamePhase('canvas');
-    }, []);
-
-    const handleGoToCanvas = useCallback(() => {
-        setGamePhase('canvas_setup');
-    }, []);
-
-    const handleStartProcessFromCanvas = useCallback(() => {
-        setGamePhase('choosing_pair');
-    }, []);
-
-    const handleStartProcessingPair = useCallback((pairIndex: number) => {
+    const openPair = (pairIndex: number) => {
         setCurrentPairIndex(pairIndex);
-        setCurrentStepIndex(-1);
         setPath(null);
+        setCurrentStepIndex(0);
         setGamePhase('choosing_path');
-    }, []);
+    };
 
-    const handlePathSelect = useCallback((chosenPath: ProcessPath) => {
+    // Con un solo par no hay nada que elegir
+    const startProcess = () => {
+        if (numberOfPairs === 1) openPair(0);
+        else setGamePhase('choosing_pair');
+    };
+
+    const handlePathSelect = (chosenPath: ProcessPath) => {
         setPath(chosenPath);
         setCurrentStepIndex(0);
         setGamePhase('processing');
-    }, []);
-
-    const handleInputChange = useCallback((key: string, value: string) => {
-        setInputs(prev => ({
-            ...prev,
-            [currentPairIndex]: {
-                ...(prev[currentPairIndex] || {}),
-                [key]: value
-            }
-        }));
-    }, [currentPairIndex]);
+    };
 
     const handleNext = useCallback(() => {
-        const isLastStepOfPair = currentStepIndex === currentSteps.length - 1;
-        
-        if (isLastStepOfPair) {
-            const newCompletedPairs = [...new Set([...completedPairs, currentPairIndex])];
-            setCompletedPairs(newCompletedPairs);
-            
-            // Verificar si todos los pares están completados
-            if (newCompletedPairs.length === numberOfPairs) {
-                setGamePhase('summary');
-            } else {
-                setGamePhase('choosing_pair');
-            }
-        } else {
-            setCurrentStepIndex(prev => prev + 1);
+        if (!isLastStep) {
+            setCurrentStepIndex(currentStepIndex + 1);
+            return;
         }
-    }, [currentStepIndex, currentSteps.length, currentPairIndex, completedPairs, numberOfPairs]);
+        const completed = [...new Set([...completedPairs, currentPairIndex])];
+        setCompletedPairs(completed);
+        setGamePhase(completed.length === numberOfPairs ? 'summary' : 'choosing_pair');
+    }, [isLastStep, currentStepIndex, completedPairs, currentPairIndex, numberOfPairs]);
 
     const handleBack = useCallback(() => {
-       if (gamePhase === 'processing') {
-            if (currentStepIndex > 0) {
-                setCurrentStepIndex(prev => prev - 1);
-            } else {
-                setGamePhase('choosing_path');
-            }
-        } else if (gamePhase === 'choosing_path') {
-            setGamePhase('choosing_pair');
-        }
-    }, [gamePhase, currentStepIndex]);
+        if (currentStepIndex > 0) setCurrentStepIndex(currentStepIndex - 1);
+        else setGamePhase('choosing_path');
+    }, [currentStepIndex]);
 
-    // TEMPORALMENTE DESACTIVADO PARA DEBUGGING EN IPHONE
-    // Si no está autenticado, mostrar login
-    // if (!isAuthenticated) {
-    //     return <LoginScreen onLogin={() => setIsAuthenticated(true)} />;
-    // }
-    
-    // BYPASS TEMPORAL - Para testing en iPhone
+    const handleAnswerChange = (value: string) => {
+        if (!stepKey) return;
+        setInputs(prev => ({ ...prev, [currentPairIndex]: { ...prev[currentPairIndex], [stepKey]: value } }));
+    };
+
+    const handleFlip = (cardId: string) => {
+        setFlippedCards(prev => prev.includes(cardId) ? prev.filter(id => id !== cardId) : [...prev, cardId]);
+    };
+
+    const handleRenamePair = (pairIndex: number, name: string) => {
+        setPairNames(prev => ({ ...prev, [pairIndex]: name }));
+    };
+
+    const handleToggleJoin = (pairIndex: number) => {
+        setJoinedPairs(prev => prev.includes(pairIndex) ? prev.filter(i => i !== pairIndex) : [...prev, pairIndex]);
+    };
+
+    // Comparte las cartas volteadas con el lienzo: lo que ya se vio ahí no vuelve a taparse
+    const handleReveal = useCallback((kind: CardKind) => {
+        const id = `${kind}-${currentPairIndex}`;
+        setFlippedCards(prev => prev.includes(id) ? prev : [...prev, id]);
+    }, [currentPairIndex]);
+
+    const handleLogout = () => {
+        localStorage.removeItem('ohcards-authenticated');
+        setIsAuthenticated(false);
+    };
+
     if (!isAuthenticated) {
-        // Auto-login después de 500ms para debugging
-        setTimeout(() => {
-            setIsAuthenticated(true);
-        }, 500);
-        return null;
+        return <LoginScreen onLogin={() => setIsAuthenticated(true)} />;
     }
 
-    const renderContent = () => {
+    const getStatus = () => {
+        const pair = pairNames[currentPairIndex] || (numberOfPairs > 1 ? `Par ${currentPairIndex + 1} de ${numberOfPairs}` : '');
         switch (gamePhase) {
-            case 'start':
-                return <StartScreen
-                    situation={situation}
-                    onSituationChange={setSituation}
-                    onStart={handleStart}
-                    onGoToCanvas={handleGoToCanvas}
-                    onLogout={handleLogout}
-                />;
             case 'selecting_image':
-                return <ImageSelectionScreen onSelect={handleImageSelect} numberOfPairs={numberOfPairs} />;
+                return `Imágenes: ${chosenImages.length} de ${numberOfPairs}`;
             case 'selecting_word':
-                return <WordSelectionScreen onSelect={handleWordSelect} numberOfPairs={numberOfPairs} />;
-            case 'canvas_setup':
-                return <CanvasSetupScreen
-                            onSetupComplete={handleCanvasSetupComplete}
-                            onBack={() => setGamePhase('start')}
-                        />;
-            case 'canvas':
-                return <CanvasScreen
-                            chosenImages={chosenImages}
-                            chosenWords={chosenWords}
-                            numberOfPairs={numberOfPairs}
-                            onBack={() => setGamePhase('start')}
-                            onReset={handleReset}
-                            onStartProcess={handleStartProcessFromCanvas}
-                        />;
+                return `Palabras: ${chosenWords.length} de ${numberOfPairs}`;
             case 'choosing_pair':
-                return <PairSelectionScreen 
-                            numberOfPairs={numberOfPairs}
-                            completedPairs={completedPairs}
-                            onSelectPair={handleStartProcessingPair}
-                            onReset={handleReset}
-                        />;
-            case 'summary':
-                return <SummaryScreen
-                            chosenImages={chosenImages}
-                            chosenWords={chosenWords}
-                            numberOfPairs={numberOfPairs}
-                            inputs={inputs}
-                            onReset={handleReset}
-                        />;
+                return `${completedPairs.length} de ${numberOfPairs} pares terminados`;
             case 'choosing_path':
+                return pair;
             case 'processing':
-                 return (
-                    <div className="w-full max-w-6xl mx-auto p-2 sm:p-4 md:p-8 fade-in">
-                        <div className="bg-white rounded-2xl shadow-xl w-full">
-                            {gamePhase === 'processing' && currentStepKey && path && (
-                                <ProgressBar
-                                    currentStep={currentStepIndex + 1}
-                                    totalSteps={currentSteps.length}
-                                    stepName={STEP_DETAILS[currentStepKey].name}
-                                    currentPair={currentPairIndex + 1}
-                                    totalPairs={numberOfPairs}
-                                />
-                            )}
-                            <div className="flex flex-col lg:flex-row">
-                                <div className="w-full lg:w-1/2 p-4 sm:p-6 md:p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-gray-200 min-h-[400px] sm:min-h-[480px] md:min-h-[520px]">
-                                    <div className="relative w-56 h-80 sm:w-64 sm:h-96 md:w-80 md:h-[450px]">
-                                        <CardDisplay
-                                            gamePhase={gamePhase}
-                                            currentStepKey={currentStepKey}
-                                            chosenImage={chosenImages[currentPairIndex]}
-                                            chosenWord={chosenWords[currentPairIndex]}
-                                        />
-                                    </div>
-                                </div>
-                                <div className="w-full lg:w-1/2 p-4 sm:p-6 md:p-8 flex flex-col justify-between min-h-[400px] sm:min-h-[480px] md:min-h-[520px]">
-                                    <GuidanceArea
-                                        gamePhase={gamePhase}
-                                        path={path}
-                                        currentStepKey={currentStepKey}
-                                        isFirstStep={currentStepIndex <= 0}
-                                        isLastStep={false}
-                                        inputs={inputs}
-                                        currentPairIndex={currentPairIndex}
-                                        onChoosePath={handlePathSelect}
-                                        onInputChange={handleInputChange}
-                                        onNext={handleNext}
-                                        onBack={handleBack}
-                                        onReset={handleReset}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                );
+                return `${pair ? `${pair}, paso` : 'Paso'} ${currentStepIndex + 1} de ${steps.length}`;
             default:
-                handleReset();
-                return null;
+                return '';
         }
+    };
+
+    const renderPhase = () => {
+        switch (gamePhase) {
+            case 'selecting_image':
+                if (imageDeck.length === 0) break;
+                return (
+                    <CardPickerScreen
+                        key="image"
+                        kind="image"
+                        deck={imageDeck}
+                        count={numberOfPairs}
+                        selected={chosenImages}
+                        onChange={setChosenImages}
+                        onBack={() => setGamePhase('start')}
+                        onContinue={() => setGamePhase('selecting_word')}
+                    />
+                );
+            case 'selecting_word':
+                if (wordDeck.length === 0) break;
+                return (
+                    <CardPickerScreen
+                        key="word"
+                        kind="word"
+                        deck={wordDeck}
+                        count={numberOfPairs}
+                        selected={chosenWords}
+                        onChange={setChosenWords}
+                        onBack={() => setGamePhase('selecting_image')}
+                        onContinue={() => activity === 'canvas' ? setGamePhase('canvas') : startProcess()}
+                    />
+                );
+            case 'canvas':
+                return (
+                    <CanvasScreen
+                        images={chosenImages}
+                        words={chosenWords}
+                        flipped={flippedCards}
+                        onFlip={handleFlip}
+                        joined={joinedPairs}
+                        names={pairNames}
+                        onRename={handleRenamePair}
+                        onToggleJoin={handleToggleJoin}
+                        onStartProcess={startProcess}
+                    />
+                );
+            case 'choosing_pair':
+                return (
+                    <PairSelectionScreen
+                        images={chosenImages}
+                        words={chosenWords}
+                        completedPairs={completedPairs}
+                        names={pairNames}
+                        onRename={handleRenamePair}
+                        onSelectPair={openPair}
+                    />
+                );
+            case 'choosing_path':
+                return (
+                    <PathScreen
+                        onChoosePath={handlePathSelect}
+                        onBack={numberOfPairs > 1 ? () => setGamePhase('choosing_pair') : undefined}
+                    />
+                );
+            case 'processing':
+                if (!stepKey) break;
+                return (
+                    <ProcessScreen
+                        stepKey={stepKey}
+                        image={chosenImages[currentPairIndex]}
+                        word={chosenWords[currentPairIndex]}
+                        situation={situationHidden ? '' : situation}
+                        answer={inputs[currentPairIndex]?.[stepKey] ?? ''}
+                        mode={mode}
+                        isLastStep={isLastStep}
+                        keysEnabled={!isConfirmingReset}
+                        isRevealed={(kind) => flippedCards.includes(`${kind}-${currentPairIndex}`)}
+                        onReveal={handleReveal}
+                        onAnswerChange={handleAnswerChange}
+                        onNext={handleNext}
+                        onBack={handleBack}
+                    />
+                );
+            case 'summary':
+                return (
+                    <SummaryScreen
+                        situation={situationHidden ? '' : situation}
+                        images={chosenImages}
+                        words={chosenWords}
+                        inputs={inputs}
+                        names={pairNames}
+                        onBack={() => setGamePhase('processing')}
+                    />
+                );
+        }
+        return null;
+    };
+
+    const phaseContent = renderPhase();
+
+    // También cubre sesiones guardadas por versiones anteriores de la app
+    if (!phaseContent) {
+        return (
+            <StartScreen
+                situation={situation}
+                mode={mode}
+                onSituationChange={setSituation}
+                onModeChange={setMode}
+                onStart={handleStart}
+                onLogout={handleLogout}
+            />
+        );
     }
 
-        return (
-        <div className={
-            `${isEmbedded ? 'min-h-0' : 'min-h-screen'} flex flex-col items-center justify-center p-2 sm:p-4`
-        } style={{ background: 'linear-gradient(135deg, #4B2E19 0%, #FFD600 100%)' }}>
-            {renderContent()}
-            <footer className="text-center text-xs sm:text-sm text-gray-500 py-2 sm:py-3 md:py-4 mt-2 sm:mt-4 bg-white/70 rounded-lg shadow-inner w-full max-w-2xl mx-auto px-2 sm:px-4">
-                <p className="leading-relaxed">Este es un simulador para la reflexión personal. No reemplaza la consulta con un profesional cualificado.</p>
-                {gamePhase === 'start' && (
-                    <div className="mt-2 sm:mt-3">
-                        <div className="font-bold uppercase tracking-wide text-xs sm:text-sm">SISTEMA OH+ INTEGRATIVO</div>
-                        <div className="text-[0.85em] sm:text-[0.95em] mt-1 leading-relaxed">Un Ecosistema Formativo y Digital en Técnicas Proyectivas con OH Cards</div>
-                    </div>
-                )}
-                <div className="mt-2 sm:mt-3 pt-2 border-t border-gray-300/50">
-                    <p className="text-[0.75em] sm:text-[0.85em] text-gray-400 leading-relaxed">
-                        Creado por Dr. Miguel Ojeda Ríos
-                    </p>
-                </div>
-            </footer>
+    return (
+        <div className="table">
+            <TopBar
+                situation={situation}
+                situationHidden={situationHidden}
+                situationShownBelow={gamePhase === 'summary' || (gamePhase === 'processing' && stepKey === 'self_connection')}
+                onToggleSituation={() => setSituationHidden(prev => !prev)}
+                status={getStatus()}
+                onReset={() => setIsConfirmingReset(true)}
+            />
+            {phaseContent}
+            <ConfirmDialog
+                open={isConfirmingReset}
+                onCancel={() => setIsConfirmingReset(false)}
+                onConfirm={handleReset}
+            />
         </div>
     );
 };

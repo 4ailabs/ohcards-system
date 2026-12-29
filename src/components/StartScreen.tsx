@@ -1,101 +1,102 @@
 import React, { useState } from 'react';
+import type { Activity, SessionMode } from '../types';
+import CardFan from './CardFan';
 
 interface StartScreenProps {
     situation: string;
+    mode: SessionMode;
     onSituationChange: (value: string) => void;
-    onStart: (pairCount: number) => void;
-    onGoToCanvas: () => void;
+    onModeChange: (mode: SessionMode) => void;
+    onStart: (activity: Activity, pairCount: number) => void;
     onLogout: () => void;
 }
 
-const StartScreen: React.FC<StartScreenProps> = ({ situation, onSituationChange, onStart, onGoToCanvas, onLogout }) => {
+const PAIR_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+interface ChoiceProps<T> {
+    legend: string;
+    name: string;
+    options: { value: T; label: string; hint?: string }[];
+    value: T;
+    onChange: (value: T) => void;
+}
+
+function Choice<T extends string | number>({ legend, name, options, value, onChange }: ChoiceProps<T>) {
+    return (
+        <fieldset className="choice">
+            <legend>{legend}</legend>
+            <div className={`choice-options ${options.length > 6 ? 'choice-many' : ''}`}>
+                {options.map(option => (
+                    <label key={option.value} className="choice-option">
+                        <input
+                            type="radio"
+                            name={name}
+                            checked={value === option.value}
+                            onChange={() => onChange(option.value)}
+                        />
+                        <span className="choice-label">
+                            {option.label}
+                            {option.hint && <small>{option.hint}</small>}
+                        </span>
+                    </label>
+                ))}
+            </div>
+        </fieldset>
+    );
+}
+
+const StartScreen: React.FC<StartScreenProps> = ({ situation, mode, onSituationChange, onModeChange, onStart, onLogout }) => {
+    const [activity, setActivity] = useState<Activity>('process');
     const [pairCount, setPairCount] = useState(1);
-    const pairOptions = [1, 3, 5];
 
     return (
-        <div className="w-full max-w-4xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8">
-            {/* Header */}
-            <div className="container-glass">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-3 sm:mb-4 text-center">
-                    Simulador OH Cards
-                </h1>
-                <p className="text-sm sm:text-base text-secondary text-center mb-4 sm:mb-6">
-                    Explora tus pensamientos y emociones a través de las cartas proyectivas
-                </p>
-            </div>
-
-            {/* Situación */}
-            <div className="container-glass">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-3 sm:mb-4 text-center">
-                    ¿Qué situación quieres explorar?
-                </h2>
-                <textarea
-                    value={situation}
-                    onChange={(e) => onSituationChange(e.target.value)}
-                    placeholder="Describe brevemente la situación, emoción o tema que quieres explorar..."
-                    className="w-full p-3 sm:p-4 border border-gray-300 rounded-lg resize-none text-sm sm:text-base"
-                    rows={4}
-                    aria-label="Describe la situación que quieres explorar"
-                />
-            </div>
-
-            {/* Selección de pares */}
-            <div className="container-glass">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-3 sm:mb-4 text-center">
-                    ¿Cuántos pares de cartas quieres usar?
-                </h2>
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-                    {pairOptions.map(count => (
-                        <button
-                            key={count}
-                            type="button"
-                            onClick={() => setPairCount(count)}
-                            className={`btn ${
-                                pairCount === count
-                                    ? 'btn-primary'
-                                    : 'btn-secondary'
-                            }`}
-                            aria-pressed={pairCount === count}
-                            aria-label={`Seleccionar ${count} ${count > 1 ? 'pares' : 'par'} de cartas`}
-                        >
-                            {count} {count > 1 ? 'Pares' : 'Par'}
-                        </button>
-                    ))}
+        <main className="start">
+            <header className="cover-header">
+                <p className="brand">Sistema OH+</p>
+                <button type="button" className="btn-quiet" onClick={onLogout}>Cerrar sesión</button>
+            </header>
+            <form className="start-form" onSubmit={(e) => { e.preventDefault(); onStart(activity, pairCount); }}>
+                <div className="start-cards"><CardFan /></div>
+                <div className="start-situation">
+                    <h1><label htmlFor="situation">¿Qué situación quieres explorar?</label></h1>
+                    <textarea id="situation" value={situation} onChange={(e) => onSituationChange(e.target.value)} />
                 </div>
-            </div>
-
-            {/* Botones de acción */}
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-                <button
-                    type="button"
-                    onClick={() => onStart(pairCount)}
-                    className="btn btn-primary btn-lg w-full sm:w-auto"
-                    aria-label="Iniciar proceso completo con las cartas seleccionadas"
-                >
-                    Proceso Completo
-                </button>
-                <button
-                    type="button"
-                    onClick={onGoToCanvas}
-                    className="btn btn-secondary btn-lg w-full sm:w-auto"
-                    aria-label="Ir solo al lienzo de cartas"
-                >
-                    Solo Lienzo de Cartas
-                </button>
-            </div>
-
-            {/* Botón de logout */}
-            <div className="flex justify-center mt-6">
-                <button
-                    type="button"
-                    onClick={onLogout}
-                    className="btn btn-secondary text-sm"
-                    aria-label="Cerrar sesión"
-                >
-                    Cerrar Sesión
-                </button>
-            </div>
-        </div>
+                <div className="start-options">
+                    <Choice<SessionMode>
+                        legend="¿Para quién es esta sesión?"
+                        name="mode"
+                        value={mode}
+                        onChange={onModeChange}
+                        options={[
+                            { value: 'shared', label: 'Con alguien', hint: 'Compartes la pantalla' },
+                            { value: 'solo', label: 'Para mí', hint: 'Escribes tus respuestas' }
+                        ]}
+                    />
+                    <Choice<Activity>
+                        legend="¿Qué quieres hacer?"
+                        name="activity"
+                        value={activity}
+                        onChange={setActivity}
+                        options={[
+                            { value: 'process', label: 'Proceso completo', hint: 'Cinco pasos por par' },
+                            { value: 'canvas', label: 'Solo lienzo', hint: 'Cartas sin preguntas' }
+                        ]}
+                    />
+                    <Choice<number>
+                        legend="¿Cuántos pares de cartas?"
+                        name="pairs"
+                        value={pairCount}
+                        onChange={setPairCount}
+                        options={PAIR_OPTIONS.map(count => ({ value: count, label: String(count) }))}
+                    />
+                    <button type="submit" className="btn btn-primary btn-large">Barajar y elegir cartas</button>
+                </div>
+            </form>
+            <footer className="credits">
+                <p>Este es un simulador para la reflexión personal. No reemplaza la consulta con un profesional cualificado.</p>
+                <p className="author">Creado por Dr. Miguel Ojeda Rios</p>
+            </footer>
+        </main>
     );
 };
 

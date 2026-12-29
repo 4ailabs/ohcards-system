@@ -1,31 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 
-function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-    // Estado para almacenar nuestro valor
-    const [storedValue, setStoredValue] = useState<T>(() => {
+function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
+    const [value, setValue] = useState<T>(() => {
         try {
             const item = window.localStorage.getItem(key);
             return item ? JSON.parse(item) : initialValue;
         } catch (error) {
-            console.error(`Error loading ${key} from localStorage:`, error);
+            console.error(`Error al leer ${key} de localStorage:`, error);
             return initialValue;
         }
     });
 
-    // Función que actualiza tanto el estado como localStorage
-    const setValue = (value: T | ((val: T) => T)) => {
+    useEffect(() => {
         try {
-            // Permite que value sea una función para tener la misma API que useState
-            const valueToStore = value instanceof Function ? value(storedValue) : value;
-            setStoredValue(valueToStore);
-            window.localStorage.setItem(key, JSON.stringify(valueToStore));
+            window.localStorage.setItem(key, JSON.stringify(value));
         } catch (error) {
-            console.error(`Error saving ${key} to localStorage:`, error);
+            console.error(`Error al guardar ${key} en localStorage:`, error);
         }
-    };
+    }, [key, value]);
 
-    return [storedValue, setValue];
+    return [value, setValue];
 }
 
 export default useLocalStorage;
-
