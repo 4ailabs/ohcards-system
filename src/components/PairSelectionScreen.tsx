@@ -14,11 +14,11 @@ interface PairSelectionScreenProps {
 
 const PairSelectionScreen: React.FC<PairSelectionScreenProps> = ({ images, words, completedPairs, names, onRename, onSelectPair }) => (
     <main className="pairs">
-        <h1>¿Con qué par quieres trabajar?</h1>
+        <h1>Selecciona el par a trabajar</h1>
         <div className={`pairs-grid ${images.length > 6 ? 'pairs-dense' : ''}`}>
             {images.map((image, i) => {
                 const isDone = completedPairs.includes(i);
-                const status = isDone ? 'Terminado, puedes volver a abrirlo' : 'Sin empezar';
+                const status = isDone ? 'Concluido, se puede revisar' : 'Pendiente';
                 return (
                     <div key={image} className="pair">
                         <PairName index={i} name={names[i] ?? ''} onRename={onRename} />

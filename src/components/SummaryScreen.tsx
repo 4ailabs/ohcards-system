@@ -45,7 +45,7 @@ const SummaryScreen: React.FC<SummaryScreenProps> = ({ situation, images, words,
                             </div>
                             <div className="summary-answers">
                                 <h2>{pairName ? `${pairName}: ${words[i]}` : words[i]}</h2>
-                                {answers.length === 0 && <p className="soft">No se escribió nada en este par.</p>}
+                                {answers.length === 0 && <p className="soft">Sin respuestas registradas en este par.</p>}
                                 {answers.map(({ key, text }) => (
                                     <div key={key} className="summary-answer">
                                         <h3>{STEP_DETAILS[key].name}</h3>
@@ -56,7 +56,7 @@ const SummaryScreen: React.FC<SummaryScreenProps> = ({ situation, images, words,
                         </section>
                     );
                 })}
-                <p className="summary-note">Este es un simulador para la reflexión personal. No reemplaza la consulta con un profesional cualificado.</p>
+                <p className="summary-note">Herramienta de apoyo para la reflexión personal. No sustituye la consulta con un profesional calificado.</p>
             </main>
             <footer className="actions">
                 <button type="button" className="btn" onClick={onBack}>Anterior</button>

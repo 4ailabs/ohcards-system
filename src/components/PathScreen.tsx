@@ -10,17 +10,17 @@ interface PathScreenProps {
 const PathScreen: React.FC<PathScreenProps> = ({ onChoosePath, onBack }) => (
     <>
         <main className="path">
-            <h1>¿Cómo quieres empezar?</h1>
+            <h1>Selecciona el punto de partida</h1>
             <div className="path-options">
                 <button type="button" className="path-option" onClick={() => onChoosePath('image')}>
                     <CardBack kind="image" />
-                    <span className="path-name">Con la imagen</span>
-                    <span className="soft">Describes la imagen, cuentas una historia y después defines la palabra</span>
+                    <span className="path-name">Iniciar con la imagen</span>
+                    <span className="soft">Descripción de la imagen, historia y definición de la palabra</span>
                 </button>
                 <button type="button" className="path-option" onClick={() => onChoosePath('word')}>
                     <CardBack kind="word" />
-                    <span className="path-name">Con la palabra</span>
-                    <span className="soft">Defines la palabra, describes la imagen y después cuentas una historia</span>
+                    <span className="path-name">Iniciar con la palabra</span>
+                    <span className="soft">Definición de la palabra, descripción de la imagen e historia</span>
                 </button>
             </div>
         </main>

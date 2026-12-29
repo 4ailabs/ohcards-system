@@ -18,11 +18,11 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ open, onCancel, onConfirm
 
     return (
         <dialog ref={ref} className="dialog" onClose={onCancel} aria-labelledby="confirm-title">
-            <h2 id="confirm-title">¿Empezar de nuevo?</h2>
-            <p>Se borran la situación, las cartas y todo lo escrito en esta sesión. No se puede deshacer.</p>
+            <h2 id="confirm-title">¿Iniciar una nueva sesión?</h2>
+            <p>Se eliminarán la situación, las cartas y todo lo registrado en esta sesión. Esta acción no se puede deshacer.</p>
             <div className="dialog-actions">
-                <button type="button" className="btn btn-ink" onClick={onCancel} autoFocus>Seguir en la sesión</button>
-                <button type="button" className="btn btn-danger" onClick={onConfirm}>Borrar y empezar</button>
+                <button type="button" className="btn btn-ink" onClick={onCancel} autoFocus>Continuar en la sesión</button>
+                <button type="button" className="btn btn-danger" onClick={onConfirm}>Eliminar e iniciar</button>
             </div>
         </dialog>
     );

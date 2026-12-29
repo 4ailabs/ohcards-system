@@ -19,7 +19,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
             localStorage.setItem('ohcards-authenticated', 'true');
             onLogin();
         } else {
-            setError('La contraseña no es correcta. Revísala y vuelve a intentarlo.');
+            setError('La contraseña no es correcta. Verifícala e inténtalo de nuevo.');
             setPassword('');
         }
     };
@@ -47,7 +47,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     >
-                        {showPassword ? 'Ocultar' : 'Ver'}
+                        {showPassword ? 'Ocultar' : 'Mostrar'}
                     </button>
                 </div>
                 <p id="login-error" className="error" aria-live="polite">{error}</p>

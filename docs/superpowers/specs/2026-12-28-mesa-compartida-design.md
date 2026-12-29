@@ -35,7 +35,7 @@ La A cubre ambos usos y quedó elegida al aprobarse este documento.
 **Modos.** En el inicio se elige "Con alguien" o "Para mí". Las pantallas son las mismas. Solo cambia que el
 espacio para escribir empieza cerrado en el primero y abierto en el segundo.
 
-**Inicio.** Situación, modo y número de pares (de 1 a 12, en ambos modos). Acciones: "Barajar y elegir cartas" y "Solo lienzo".
+**Inicio.** Situación, modo y número de pares (de 1 a 12, en ambos modos). Acciones: "Seleccionar cartas".
 
 **Elegir cartas.** Las cartas se barajan al empezar cada sesión y el orden se conserva si se recarga la página.
 Mazo extendido boca abajo: hileras curvas de cartas encimadas, con el número sobre la mesa y no sobre la carta; al entrar, se abre desde el centro. En una ventana de 1280x720 caben todas sin desplazarse. Se elige con clic o escribiendo el número.
@@ -84,3 +84,10 @@ PDF; tipos y compilación sin errores.
 - En la combinación, la carta de imagen va encima del marco rojo, con esquinas redondas.
 - Reversos según las cartas reales: panel de pinceladas con aguadas y margen blanco; verde para imágenes, ocre para palabras. El dibujo es propio, no copia el original.
 - Carta de palabra de 8.5 x 11 cm (medida real), con márgenes de 1 cm y el marco rojo casi del tamaño de la carta de imagen, para que se asome en las orillas.
+
+## Tono clínico y profesional (a petición del Dr. Miguel)
+
+- Títulos y preguntas en peso normal; peso medio solo para lo principal. La negrita gruesa queda en las palabras de las cartas.
+- Acciones secundarias como botones finos con contorno, todos iguales. El amarillo marca solo la acción principal.
+- Portada ordenada como formulario: opciones en bloques, líneas finas entre secciones, mazo más pequeño.
+- Interfaz en lenguaje impersonal ("Situación a explorar", "Modalidad", "Seleccionar cartas"); no se usa "barajar". Las preguntas de los cinco pasos no cambian.

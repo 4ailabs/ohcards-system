@@ -45,7 +45,7 @@ const TopBar: React.FC<TopBarProps> = ({ situation, situationHidden, situationSh
                         {isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
                     </button>
                 )}
-                <button type="button" className="btn-quiet" onClick={onReset}>Empezar de nuevo</button>
+                <button type="button" className="btn-quiet" onClick={onReset}>Nueva sesión</button>
             </div>
         </header>
     );

@@ -43,9 +43,9 @@ const PairName: React.FC<PairNameProps> = ({ index, name, onRename }) => {
                 type="button"
                 className="btn-quiet"
                 onClick={() => setDraft(name)}
-                aria-label={name ? `Cambiar el nombre ${name}` : `Nombrar el par ${index + 1}`}
+                aria-label={name ? `Editar el nombre ${name}` : `Nombrar el par ${index + 1}`}
             >
-                {name ? 'Cambiar' : 'Nombrar'}
+                {name ? 'Editar' : 'Nombrar'}
             </button>
         </span>
     );

@@ -42,7 +42,7 @@ const CanvasScreen: React.FC<CanvasScreenProps> = ({ images, words, flipped, onF
     return (
         <>
             <main className="canvas">
-                <h1>Toca una carta para voltearla</h1>
+                <h1>Selecciona una carta para voltearla</h1>
                 <div className={`canvas-grid canvas-${images.length} ${images.length > 6 ? 'canvas-dense' : ''}`}>
                     {images.map((image, i) => (
                         <div key={image} className="canvas-pair">
@@ -63,7 +63,7 @@ const CanvasScreen: React.FC<CanvasScreenProps> = ({ images, words, flipped, onF
                 </div>
             </main>
             <footer className="actions actions-end">
-                <button type="button" className="btn btn-primary" onClick={onStartProcess}>Trabajar estas cartas con preguntas</button>
+                <button type="button" className="btn btn-primary" onClick={onStartProcess}>Continuar con las preguntas</button>
             </footer>
         </>
     );

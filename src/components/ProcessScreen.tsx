@@ -83,7 +83,7 @@ const ProcessScreen: React.FC<ProcessScreenProps> = ({
                 <div className="process-guide">
                     <div aria-live="polite">
                         {isCovered ? (
-                            <h1 className="question">Toca la carta para voltearla</h1>
+                            <h1 className="question">Voltea la carta para continuar</h1>
                         ) : (
                             <>
                                 <h1 className="step-name">{step.name}</h1>
@@ -92,7 +92,7 @@ const ProcessScreen: React.FC<ProcessScreenProps> = ({
                         )}
                     </div>
                     {stepKey === 'self_connection' && situation.trim() && (
-                        <p className="recall"><span className="soft">Tu situación:</span> {situation}</p>
+                        <p className="recall"><span className="soft">Situación planteada:</span> {situation}</p>
                     )}
                     {isWriting && !isCovered && (
                         <textarea
@@ -109,11 +109,11 @@ const ProcessScreen: React.FC<ProcessScreenProps> = ({
                 <button type="button" className="btn" onClick={onBack}>Anterior</button>
                 {!isCovered && (
                     <button type="button" className="btn" onClick={() => setIsWriting(!isWriting)} aria-expanded={isWriting}>
-                        {isWriting ? 'Cerrar texto' : answer.trim() ? 'Ver lo escrito' : 'Escribir'}
+                        {isWriting ? 'Ocultar respuesta' : answer.trim() ? 'Ver respuesta' : 'Registrar respuesta'}
                     </button>
                 )}
                 <button type="button" className="btn btn-primary" onClick={advance}>
-                    {isCovered ? 'Voltear carta' : isLastStep ? 'Terminar par' : 'Siguiente'}
+                    {isCovered ? 'Voltear carta' : isLastStep ? 'Concluir par' : 'Siguiente'}
                 </button>
             </footer>
         </>

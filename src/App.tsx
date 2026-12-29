@@ -146,7 +146,7 @@ const App: React.FC = () => {
             case 'selecting_word':
                 return `Palabras: ${chosenWords.length} de ${numberOfPairs}`;
             case 'choosing_pair':
-                return `${completedPairs.length} de ${numberOfPairs} pares terminados`;
+                return `${completedPairs.length} de ${numberOfPairs} pares concluidos`;
             case 'choosing_path':
                 return pair;
             case 'processing':

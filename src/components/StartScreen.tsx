@@ -58,42 +58,42 @@ const StartScreen: React.FC<StartScreenProps> = ({ situation, mode, onSituationC
             <form className="start-form" onSubmit={(e) => { e.preventDefault(); onStart(activity, pairCount); }}>
                 <div className="start-cards"><CardFan /></div>
                 <div className="start-situation">
-                    <h1><label htmlFor="situation">¿Qué situación quieres explorar?</label></h1>
+                    <h1><label htmlFor="situation">Situación a explorar</label></h1>
                     <textarea id="situation" value={situation} onChange={(e) => onSituationChange(e.target.value)} />
                 </div>
                 <div className="start-options">
                     <Choice<SessionMode>
-                        legend="¿Para quién es esta sesión?"
+                        legend="Modalidad"
                         name="mode"
                         value={mode}
                         onChange={onModeChange}
                         options={[
-                            { value: 'shared', label: 'Con alguien', hint: 'Compartes la pantalla' },
-                            { value: 'solo', label: 'Para mí', hint: 'Escribes tus respuestas' }
+                            { value: 'shared', label: 'Con consultante', hint: 'Pantalla compartida' },
+                            { value: 'solo', label: 'Uso personal', hint: 'Respuestas por escrito' }
                         ]}
                     />
                     <Choice<Activity>
-                        legend="¿Qué quieres hacer?"
+                        legend="Tipo de trabajo"
                         name="activity"
                         value={activity}
                         onChange={setActivity}
                         options={[
                             { value: 'process', label: 'Proceso completo', hint: 'Cinco pasos por par' },
-                            { value: 'canvas', label: 'Solo lienzo', hint: 'Cartas sin preguntas' }
+                            { value: 'canvas', label: 'Solo lienzo', hint: 'Sin preguntas guiadas' }
                         ]}
                     />
                     <Choice<number>
-                        legend="¿Cuántos pares de cartas?"
+                        legend="Número de pares"
                         name="pairs"
                         value={pairCount}
                         onChange={setPairCount}
                         options={PAIR_OPTIONS.map(count => ({ value: count, label: String(count) }))}
                     />
-                    <button type="submit" className="btn btn-primary btn-large">Barajar y elegir cartas</button>
+                    <button type="submit" className="btn btn-primary btn-large">Seleccionar cartas</button>
                 </div>
             </form>
             <footer className="credits">
-                <p>Este es un simulador para la reflexión personal. No reemplaza la consulta con un profesional cualificado.</p>
+                <p>Herramienta de apoyo para la reflexión personal. No sustituye la consulta con un profesional calificado.</p>
                 <p className="author">Creado por Dr. Miguel Ojeda Rios</p>
             </footer>
         </main>

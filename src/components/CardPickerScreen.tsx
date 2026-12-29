@@ -62,7 +62,7 @@ const CardPickerScreen: React.FC<CardPickerScreenProps> = ({ kind, deck, count, 
         } else if (count === 1) {
             onChange([card]);
         } else if (isComplete) {
-            setMessage(`Ya elegiste ${count}. Toca una elegida para quitarla.`);
+            setMessage(`Ya seleccionaste ${count}. Toca una carta seleccionada para quitarla.`);
         } else {
             onChange([...selected, card]);
         }
@@ -72,11 +72,11 @@ const CardPickerScreen: React.FC<CardPickerScreenProps> = ({ kind, deck, count, 
         e.preventDefault();
         const card = deck[Number(number) - 1];
         if (!card) {
-            setMessage(`Escribe un número del 1 al ${deck.length}.`);
+            setMessage(`Indica un número del 1 al ${deck.length}.`);
             return;
         }
         if (selected.includes(card)) {
-            setMessage(`La ${number} ya está elegida.`);
+            setMessage(`La ${number} ya está seleccionada.`);
         } else {
             pick(card);
         }
@@ -85,9 +85,9 @@ const CardPickerScreen: React.FC<CardPickerScreenProps> = ({ kind, deck, count, 
 
     const numbers = selected.map(card => deck.indexOf(card) + 1);
     const summary = count === 1
-        ? (numbers.length ? `Elegiste la ${numbers[0]}` : '')
+        ? (numbers.length ? `Carta seleccionada: ${numbers[0]}` : '')
         : numbers
-            .map((n, i) => `Par ${i + 1}: la ${n}`)
+            .map((n, i) => `Par ${i + 1}: ${n}`)
             // Con muchos pares la lista no cabe en la barra: queda solo la última elegida
             .slice(count > 6 ? -1 : 0)
             .join(', ');
@@ -95,8 +95,8 @@ const CardPickerScreen: React.FC<CardPickerScreenProps> = ({ kind, deck, count, 
     return (
         <>
             <main className="picker">
-                <h1>{count === 1 ? `Elige una carta de ${noun}` : `Elige ${count} cartas de ${noun}`}</h1>
-                {count > 1 && <p className="soft">El orden en que las eliges forma los pares.</p>}
+                <h1>{count === 1 ? `Selecciona una carta de ${noun}` : `Selecciona ${count} cartas de ${noun}`}</h1>
+                {count > 1 && <p className="soft">El orden de selección determina los pares.</p>}
                 <div className="deck-area" ref={areaRef}>
                     <div className={`deck deck-${kind}`} style={{ '--rows': rows } as React.CSSProperties}>
                         {deck.map((card, i) => (
@@ -127,7 +127,7 @@ const CardPickerScreen: React.FC<CardPickerScreenProps> = ({ kind, deck, count, 
                         value={number}
                         onChange={(e) => { setNumber(e.target.value.replace(/\D/g, '')); setMessage(''); }}
                     />
-                    <button type="submit" className="btn">Elegir</button>
+                    <button type="submit" className="btn">Seleccionar</button>
                 </form>
                 <p className="picker-message" aria-live="polite">{message || summary}</p>
                 <button type="button" className="btn btn-primary" onClick={onContinue} disabled={!isComplete}>
